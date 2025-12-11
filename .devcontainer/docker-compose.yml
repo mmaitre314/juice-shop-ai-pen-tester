@@ -1,0 +1,40 @@
+services:
+  devcontainer:
+    image: mcr.microsoft.com/devcontainers/python:dev-3.13
+    volumes:
+      - ..:/workspace:cached
+      - playwright-output:/workspace/playwright-output
+    command: sleep infinity
+
+  juice-shop:
+    image: bkimminich/juice-shop
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  playwright:
+    image: mcr.microsoft.com/playwright/mcp
+    entrypoint:
+      - node
+      - cli.js
+      - --headless
+      - --browser
+      - chromium
+      - --no-sandbox
+      - --save-session
+      - --save-trace
+      - --port
+      - "8931"
+      - --allowed-hosts
+      - playwright:8931
+      - --output-dir
+      - /app/playwright-output
+      - --caps
+      - tracing
+    volumes:
+      - playwright-output:/app/playwright-output
+    init: true
+    restart: unless-stopped
+
+volumes:
+  playwright-output:
